@@ -1,1 +1,2 @@
 # idk-digit-classifier
+This system takes an 8×8 grayscale digit image and predicts a label from 0 to 7, answering "I don't know" when the input is far from the training data or the model's confidence is below 0.99. On the test set it answered 66% of known digits with 100% accuracy, and it rejected about 99% of unseen 8s and 9s and all tested random-noise, inverted and blank images. It has not been tested on real-world photos and should not be used for high-stakes decisions without human review.
