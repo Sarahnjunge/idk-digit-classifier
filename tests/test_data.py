@@ -49,3 +49,45 @@ def test_reject_invalid_pixel_values():
 
     with pytest.raises(ValueError, match="between 0 and 16"):
         validate_dataset(X, y)
+
+
+def test_reject_string_features():
+    X = np.full((2, 64), "invalid")
+    y = np.array([0, 1])
+
+    with pytest.raises(ValueError, match="numeric"):
+        validate_dataset(X, y)
+
+
+def test_reject_non_numeric_labels():
+    X = np.zeros((2, 64))
+    y = np.array(["zero", "one"])
+
+    with pytest.raises(ValueError, match="numeric"):
+        validate_dataset(X, y)
+
+
+def test_reject_fractional_labels():
+    X = np.zeros((2, 64))
+    y = np.array([0, 2.5])
+
+    with pytest.raises(ValueError, match="integers"):
+        validate_dataset(X, y)
+
+
+def test_reject_infinite_features():
+    X = np.zeros((2, 64))
+    y = np.array([0, 1])
+
+    X[0, 0] = np.inf
+
+    with pytest.raises(ValueError, match="non-finite"):
+        validate_dataset(X, y)
+
+
+def test_reject_incorrect_label_dimensions():
+    X = np.zeros((2, 64))
+    y = np.array([[0], [1]])
+
+    with pytest.raises(ValueError, match="one-dimensional"):
+        validate_dataset(X, y)
