@@ -16,6 +16,54 @@ def evaluate_abstention(
     confidence = np.asarray(confidence)
     distances = np.asarray(distances)
 
+    arrays = {
+        "y_true": y_true,
+        "predictions": predictions,
+        "confidence": confidence,
+        "distances": distances,
+    }
+
+    # Validate input array structure, types, and values.
+    for name, array in arrays.items():
+        if array.ndim != 1:
+            raise ValueError(f"{name} must be a one-dimensional array.")
+
+        if not np.issubdtype(array.dtype, np.number) or not np.isrealobj(array):
+            raise ValueError(f"{name} must contain real numeric values.")
+
+        if not np.isfinite(array).all():
+            raise ValueError(f"{name} contains non-finite values.")
+
+    # Validate confidence threshold.
+    if (
+        not isinstance(confidence_threshold, (int, float, np.number))
+        or isinstance(confidence_threshold, (bool, np.bool_))
+        or not np.isfinite(confidence_threshold)
+    ):
+        raise ValueError("Confidence threshold must be a finite number.")
+
+    if not 0 <= confidence_threshold <= 1:
+        raise ValueError("Confidence threshold must be between 0 and 1.")
+
+    # Validate distance threshold.
+    if (
+        not isinstance(distance_threshold, (int, float, np.number))
+        or isinstance(distance_threshold, (bool, np.bool_))
+        or not np.isfinite(distance_threshold)
+    ):
+        raise ValueError("Distance threshold must be a finite number.")
+
+    if distance_threshold < 0:
+        raise ValueError("Distance threshold cannot be negative.")
+
+    # Validate confidence and distance values.
+    if np.any((confidence < 0) | (confidence > 1)):
+        raise ValueError("Confidence values must be between 0 and 1.")
+
+    if np.any(distances < 0):
+        raise ValueError("Distances cannot be negative.")
+
+    # Validate array lengths.
     if not (
         len(y_true)
         == len(predictions)
@@ -24,9 +72,24 @@ def evaluate_abstention(
     ):
         raise ValueError("All input arrays must have the same length.")
 
+    # Reject empty evaluation data before checking label types.
     if len(y_true) == 0:
         raise ValueError("Evaluation data cannot be empty.")
 
+    # Validate digit labels.
+    if not np.issubdtype(y_true.dtype, np.integer):
+        raise ValueError("y_true must contain integer digit labels.")
+
+    if not np.isin(y_true, np.arange(10)).all():
+        raise ValueError("y_true must contain digit labels from 0 to 9.")
+
+    if not np.issubdtype(predictions.dtype, np.integer):
+        raise ValueError("predictions must contain integer digit labels.")
+
+    if not np.isin(predictions, np.arange(10)).all():
+        raise ValueError("predictions must contain digit labels from 0 to 9.")
+
+    # Apply the abstention rule.
     accepted = (
         (confidence >= confidence_threshold)
         & (distances <= distance_threshold)
@@ -45,6 +108,7 @@ def evaluate_abstention(
     accepted_known = accepted & known
     accepted_unknown = accepted & unknown
 
+    # Calculate evaluation metrics.
     known_coverage = accepted_known.sum() / known.sum()
     known_rejection_rate = 1 - known_coverage
 
