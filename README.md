@@ -2,6 +2,8 @@
 
 A small digit classifier that can answer **"I don't know"**.
 
+[Try the demo on Hugging Face](https://huggingface.co/spaces/sarahnjunge/idk-digit-reader): draw or upload a digit.
+
 It is trained on the digits 0 to 7 from scikit-learn's 8×8 digits dataset. The digits 8 and 9 are never used for training, so they stand in for inputs the model has not seen. The project tests whether the system can turn those away while still answering most of the digits it does know.
 
 ## How it works
